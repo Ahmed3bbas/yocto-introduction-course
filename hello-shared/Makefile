@@ -1,15 +1,17 @@
 
-CROSS_COMPILE_PREFIX := ""
-CROSS_COMPILE := $(CROSS_COMPILE_PREFIC)gcc
-CFLAGS := -I.
-LDFLAGS := -L. -lmessage -Wl,-rpath,.
+CCP ?= aarch64-linux-
+CROSS_COMPILE := $(CCP)gcc
+mylib := message
+LDFLAGS := -L. -l$(mylib) -Wl,-rpath,.
 APP_NAME := hello
 
-build_lib : message.c
-	$(CROSS_COMPILE) -fPIC -shared message.c -o libmessage.so
+all: build_lib build_app
 
-install: main.c message.h libmessage.so
-	$(CROSS_COMPILE) $(CFLAGS) main.c $(LDFLAGS) -o $(APP_NAME)
+build_lib : $(mylib).c
+	$(CROSS_COMPILE) -fPIC -shared $(mylib).c -o libmessage.so
+
+build_app: main.c $(mylib).h lib$(mylib).so
+	$(CROSS_COMPILE) main.c $(LDFLAGS) -o $(APP_NAME)
 
 clean:
 	rm -f *.o *.so $(APP_NAME)
